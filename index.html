@@ -5,1083 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>致橘子 🍊 — 云海遇见的你</title>
 <style>
-/* ========== 基础重置与全局样式 ========== */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
-  color: #f0e6f6;
-  background: #1a1028;
-  overflow-x: hidden;
-  line-height: 1.8;
+  color: #f0e6f6; background: #1a1028; overflow-x: hidden; line-height: 1.8;
 }
-
-/* ========== 星光粒子画布（全页面背景） ========== */
-#starCanvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* ========== 点击星光特效容器 ========== */
-#clickSparkles {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 9999;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.sparkle-dot {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  animation: sparkleFloat 1.2s ease-out forwards;
-}
-
+#starCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#clickSparkles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; pointer-events: none; overflow: hidden; }
+.sparkle-dot { position: absolute; border-radius: 50%; pointer-events: none; animation: sparkleFloat 1.2s ease-out forwards; }
 @keyframes sparkleFloat {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0);
-  }
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
 }
-
-/* ========== 音乐按钮 ========== */
-.music-btn {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 10000;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 200, 120, 0.5);
-  background: rgba(26, 16, 40, 0.7);
-  backdrop-filter: blur(10px);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 15px rgba(255, 200, 120, 0.15);
-}
-
-.music-btn:hover {
-  border-color: rgba(255, 200, 120, 0.8);
-  box-shadow: 0 0 25px rgba(255, 200, 120, 0.3);
-  transform: scale(1.1);
-}
-
-.music-btn .bar-group {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 20px;
-}
-
-.music-btn .bar {
-  width: 3px;
-  background: rgba(255, 200, 120, 0.8);
-  border-radius: 2px;
-  transition: height 0.2s;
-}
-
+.music-btn { position: fixed; top: 20px; right: 20px; z-index: 10000; width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255,200,120,0.5); background: rgba(26,16,40,0.7); backdrop-filter: blur(10px); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(255,200,120,0.15); }
+.music-btn:hover { border-color: rgba(255,200,120,0.8); box-shadow: 0 0 25px rgba(255,200,120,0.3); transform: scale(1.1); }
+.music-btn .bar-group { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.music-btn .bar { width: 3px; background: rgba(255,200,120,0.8); border-radius: 2px; transition: height 0.2s; }
 .music-btn .bar:nth-child(1) { height: 8px; }
 .music-btn .bar:nth-child(2) { height: 16px; }
 .music-btn .bar:nth-child(3) { height: 12px; }
 .music-btn .bar:nth-child(4) { height: 18px; }
-
-.music-btn.playing .bar-group .bar {
-  animation: musicBar 0.6s ease-in-out infinite alternate;
-}
-
+.music-btn.playing .bar-group .bar { animation: musicBar 0.6s ease-in-out infinite alternate; }
 .music-btn.playing .bar:nth-child(1) { animation-delay: 0s; }
 .music-btn.playing .bar:nth-child(2) { animation-delay: 0.15s; }
 .music-btn.playing .bar:nth-child(3) { animation-delay: 0.3s; }
 .music-btn.playing .bar:nth-child(4) { animation-delay: 0.45s; }
-
-@keyframes musicBar {
-  0% { height: 6px; }
-  100% { height: 20px; }
-}
-
-/* ========== 通用滚动淡入 ========== */
-.fade-in {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.9s ease, transform 0.9s ease;
-}
-
-.fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
+@keyframes musicBar { 0% { height: 6px; } 100% { height: 20px; } }
+.fade-in { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
 .fade-in-delay-1 { transition-delay: 0.15s; }
 .fade-in-delay-2 { transition-delay: 0.3s; }
 .fade-in-delay-3 { transition-delay: 0.45s; }
 .fade-in-delay-4 { transition-delay: 0.6s; }
-
-/* ========== 通用装饰线 ========== */
-.section-divider {
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(200, 170, 255, 0.5), transparent);
-  margin: 0 auto;
-}
-
-/* ========== 模块1：首屏 ========== */
-.hero {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 40px 20px;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse at 50% 100%, rgba(180, 160, 255, 0.15) 0%, transparent 60%),
-    radial-gradient(ellipse at 30% 70%, rgba(120, 180, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 80%, rgba(255, 220, 150, 0.08) 0%, transparent 50%),
-    linear-gradient(180deg, #1a1028 0%, #231540 30%, #2a1f50 50%, #1e2a45 75%, #1a1028 100%);
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 90%, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.cloud-glow {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 40%;
-  background: linear-gradient(0deg, rgba(200, 180, 255, 0.06) 0%, transparent 100%);
-  pointer-events: none;
-  animation: cloudDrift 8s ease-in-out infinite alternate;
-}
-
-@keyframes cloudDrift {
-  0% { opacity: 0.5; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(-5px); }
-}
-
-.hero-title {
-  font-size: clamp(1.8rem, 5vw, 3.2rem);
-  font-weight: 300;
-  letter-spacing: 6px;
-  margin-bottom: 12px;
-  background: linear-gradient(135deg, #e0d0ff, #ffe8c0, #c8e0ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: none;
-  animation: titleGlow 4s ease-in-out infinite alternate;
-}
-
-@keyframes titleGlow {
-  0% { filter: brightness(1) drop-shadow(0 0 8px rgba(200, 170, 255, 0.3)); }
-  100% { filter: brightness(1.1) drop-shadow(0 0 16px rgba(200, 170, 255, 0.5)); }
-}
-
-.hero-subtitle {
-  font-size: clamp(0.85rem, 2vw, 1.05rem);
-  color: rgba(220, 200, 255, 0.55);
-  letter-spacing: 3px;
-  margin-bottom: 30px;
-}
-
-.hero-text {
-  max-width: 500px;
-  font-size: clamp(0.9rem, 2vw, 1rem);
-  color: rgba(220, 210, 240, 0.65);
-  line-height: 2;
-  letter-spacing: 1px;
-}
-
-.hero-scroll-hint {
-  position: absolute;
-  bottom: 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(200, 180, 255, 0.35);
-  font-size: 0.75rem;
-  letter-spacing: 2px;
-  animation: hintBounce 2s ease-in-out infinite;
-}
-
-.hero-scroll-hint .arrow {
-  width: 20px;
-  height: 20px;
-  border-right: 1.5px solid rgba(200, 180, 255, 0.35);
-  border-bottom: 1.5px solid rgba(200, 180, 255, 0.35);
-  transform: rotate(45deg);
-}
-
-@keyframes hintBounce {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(8px); opacity: 1; }
-}
-
-/* ========== 模块2：回忆相册 ========== */
-.section-album {
-  position: relative;
-  z-index: 1;
-  padding: 80px 20px;
-  background: linear-gradient(180deg, #1a1028, #1e1535, #1a1028);
-}
-
-.section-title {
-  text-align: center;
-  font-size: clamp(1.3rem, 3.5vw, 1.8rem);
-  font-weight: 300;
-  letter-spacing: 4px;
-  color: rgba(220, 200, 255, 0.85);
-  margin-bottom: 10px;
-}
-
-.section-desc {
-  text-align: center;
-  font-size: clamp(0.8rem, 1.8vw, 0.9rem);
-  color: rgba(180, 170, 210, 0.45);
-  margin-bottom: 40px;
-  letter-spacing: 2px;
-}
-
-.album-grid {
-  max-width: 1000px;
-  margin: 0 auto;
-  columns: 2;
-  column-gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .album-grid {
-    columns: 3;
-    column-gap: 20px;
-  }
-}
-
-.album-card {
-  break-inside: avoid;
-  margin-bottom: 16px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(200, 180, 255, 0.08);
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-  cursor: pointer;
-}
-
-.album-card:hover {
-  transform: scale(1.04);
-  box-shadow: 0 8px 40px rgba(160, 130, 255, 0.15);
-  border-color: rgba(200, 180, 255, 0.2);
-}
-
-.album-card img {
-  width: 100%;
-  display: block;
-  aspect-ratio: auto;
-  object-fit: cover;
-  background: linear-gradient(135deg, rgba(80, 60, 120, 0.4), rgba(60, 80, 120, 0.4));
-  min-height: 180px;
-}
-
-.album-card .caption {
-  padding: 10px 14px;
-  font-size: 0.82rem;
-  color: rgba(200, 190, 230, 0.6);
-  letter-spacing: 1px;
-  line-height: 1.6;
-}
-
-/* ========== 模块3：随笔文字 ========== */
-.section-prose {
-  position: relative;
-  z-index: 1;
-  padding: 100px 20px 120px;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(120, 100, 200, 0.04) 0%, transparent 70%),
-    linear-gradient(180deg, #1a1028, #1c1430, #1a1028);
-}
-
-.prose-container {
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.prose-block {
-  margin-bottom: 60px;
-}
-
-.prose-block .prose-date {
-  font-size: 0.75rem;
-  color: rgba(200, 180, 255, 0.3);
-  letter-spacing: 3px;
-  margin-bottom: 16px;
-}
-
-.prose-block .prose-text {
-  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
-  color: rgba(210, 200, 235, 0.7);
-  line-height: 2.2;
-  letter-spacing: 1.5px;
-}
-
-.prose-emoji {
-  font-size: 1.5rem;
-  display: block;
-  margin: 20px 0;
-  opacity: 0.5;
-}
-
-/* ========== 模块4：打卡地标 ========== */
-.section-landmarks {
-  position: relative;
-  z-index: 1;
-  padding: 80px 20px 100px;
-  background: linear-gradient(180deg, #1a1028, #1e1535, #1a1028);
-}
-
-.landmarks-container {
-  max-width: 700px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .landmarks-container {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-}
-
-.landmark-card {
-  padding: 24px 16px;
-  text-align: center;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(200, 180, 255, 0.08);
-  transition: all 0.3s ease;
-  cursor: default;
-}
-
-.landmark-card:hover {
-  background: rgba(200, 170, 255, 0.06);
-  border-color: rgba(200, 180, 255, 0.2);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 30px rgba(150, 120, 255, 0.1);
-}
-
-.landmark-icon {
-  font-size: 1.8rem;
-  margin-bottom: 10px;
-  display: block;
-}
-
-.landmark-name {
-  font-size: 0.95rem;
-  color: rgba(220, 200, 255, 0.8);
-  letter-spacing: 2px;
-  margin-bottom: 6px;
-}
-
-.landmark-note {
-  font-size: 0.75rem;
-  color: rgba(180, 170, 210, 0.4);
-  letter-spacing: 1px;
-}
-
-/* ========== 模块5：正计时 ========== */
-.section-timer {
-  position: relative;
-  z-index: 1;
-  padding: 80px 20px;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(255, 200, 120, 0.03) 0%, transparent 60%),
-    linear-gradient(180deg, #1a1028, #1e1535, #1a1028);
-  text-align: center;
-}
-
-.timer-display {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 30px;
-}
-
-.timer-unit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 70px;
-}
-
-.timer-number {
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  font-weight: 200;
-  background: linear-gradient(135deg, #ffe8c0, #e0d0ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  line-height: 1.2;
-}
-
-.timer-label {
-  font-size: 0.72rem;
-  color: rgba(200, 180, 255, 0.4);
-  letter-spacing: 2px;
-  margin-top: 4px;
-}
-
-.timer-separator {
-  font-size: clamp(1.5rem, 4vw, 2.2rem);
-  color: rgba(200, 180, 255, 0.2);
-  font-weight: 200;
-  align-self: flex-start;
-  padding-top: 4px;
-}
-
-.timer-start-date {
-  margin-top: 20px;
-  font-size: 0.78rem;
-  color: rgba(200, 180, 255, 0.3);
-  letter-spacing: 2px;
-}
-
-/* ========== 模块6：底部结束语 ========== */
-.section-ending {
-  position: relative;
-  z-index: 1;
-  padding: 100px 20px 60px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 80%, rgba(200, 170, 255, 0.06) 0%, transparent 50%),
-    linear-gradient(180deg, #1a1028, #201838, #1a1028);
-}
-
-.ending-quote {
-  max-width: 480px;
-  margin: 0 auto 30px;
-  font-size: clamp(1rem, 2.5vw, 1.15rem);
-  color: rgba(220, 200, 255, 0.65);
-  line-height: 2.2;
-  letter-spacing: 2px;
-}
-
-.ending-from {
-  font-size: 0.85rem;
-  color: rgba(200, 170, 255, 0.35);
-  letter-spacing: 4px;
-}
-
-.ending-heart {
-  display: inline-block;
-  margin-top: 20px;
-  font-size: 1.2rem;
-  animation: heartBeat 2s ease-in-out infinite;
-  opacity: 0.6;
-}
-
-@keyframes heartBeat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-}
-
-.footer-line {
-  margin-top: 60px;
-  padding-top: 20px;
-  font-size: 0.7rem;
-  color: rgba(160, 150, 190, 0.2);
-  letter-spacing: 2px;
-}
-
-/* ========== 移动端适配优化 ========== */
+.section-divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, rgba(200,170,255,0.5), transparent); margin: 0 auto; }
+.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; z-index: 1; background: radial-gradient(ellipse at 50% 100%, rgba(180,160,255,0.15) 0%, transparent 60%), radial-gradient(ellipse at 30% 70%, rgba(120,180,255,0.1) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(255,220,150,0.08) 0%, transparent 50%), linear-gradient(180deg, #1a1028 0%, #231540 30%, #2a1f50 50%, #1e2a45 75%, #1a1028 100%); }
+.hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 90%, rgba(255,255,255,0.04) 0%, transparent 70%); pointer-events: none; z-index: -1; }
+.cloud-glow { position: absolute; bottom: 0; left: 0; width: 100%; height: 40%; background: linear-gradient(0deg, rgba(200,180,255,0.06) 0%, transparent 100%); pointer-events: none; animation: cloudDrift 8s ease-in-out infinite alternate; }
+@keyframes cloudDrift { 0% { opacity: 0.5; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(-5px); } }
+.hero-title { font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 300; letter-spacing: 6px; margin-bottom: 12px; background: linear-gradient(135deg, #e0d0ff, #ffe8c0, #c8e0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: none; animation: titleGlow 4s ease-in-out infinite alternate; }
+@keyframes titleGlow { 0% { filter: brightness(1) drop-shadow(0 0 8px rgba(200,170,255,0.3)); } 100% { filter: brightness(1.1) drop-shadow(0 0 16px rgba(200,170,255,0.5)); } }
+.hero-subtitle { font-size: clamp(0.85rem, 2vw, 1.05rem); color: rgba(220,200,255,0.55); letter-spacing: 3px; margin-bottom: 30px; }
+.hero-text { max-width: 500px; font-size: clamp(0.9rem, 2vw, 1rem); color: rgba(220,210,240,0.65); line-height: 2; letter-spacing: 1px; }
+.hero-scroll-hint { position: absolute; bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(200,180,255,0.35); font-size: 0.75rem; letter-spacing: 2px; animation: hintBounce 2s ease-in-out infinite; }
+.hero-scroll-hint .arrow { width: 20px; height: 20px; border-right: 1.5px solid rgba(200,180,255,0.35); border-bottom: 1.5px solid rgba(200,180,255,0.35); transform: rotate(45deg); }
+@keyframes hintBounce { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(8px); opacity: 1; } }
+.section-album { position: relative; z-index: 1; padding: 80px 20px; background: linear-gradient(180deg, #1a1028, #1e1535, #1a1028); }
+.section-title { text-align: center; font-size: clamp(1.3rem, 3.5vw, 1.8rem); font-weight: 300; letter-spacing: 4px; color: rgba(220,200,255,0.85); margin-bottom: 10px; }
+.section-desc { text-align: center; font-size: clamp(0.8rem, 1.8vw, 0.9rem); color: rgba(180,170,210,0.45); margin-bottom: 40px; letter-spacing: 2px; }
+.album-grid { max-width: 1000px; margin: 0 auto; columns: 2; column-gap: 16px; }
+@media (min-width: 768px) { .album-grid { columns: 3; column-gap: 20px; } }
+.album-card { break-inside: avoid; margin-bottom: 16px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(200,180,255,0.08); transition: transform 0.4s ease, box-shadow 0.4s ease; cursor: pointer; }
+.album-card:hover { transform: scale(1.04); box-shadow: 0 8px 40px rgba(160,130,255,0.15); border-color: rgba(200,180,255,0.2); }
+.album-card img { width: 100%; display: block; aspect-ratio: auto; object-fit: cover; background: linear-gradient(135deg, rgba(80,60,120,0.4), rgba(60,80,120,0.4)); min-height: 180px; }
+.album-card .caption { padding: 10px 14px; font-size: 0.82rem; color: rgba(200,190,230,0.6); letter-spacing: 1px; line-height: 1.6; }
+.section-prose { position: relative; z-index: 1; padding: 100px 20px 120px; background: radial-gradient(ellipse at 50% 50%, rgba(120,100,200,0.04) 0%, transparent 70%), linear-gradient(180deg, #1a1028, #1c1430, #1a1028); }
+.prose-container { max-width: 600px; margin: 0 auto; text-align: center; }
+.prose-block { margin-bottom: 60px; }
+.prose-block .prose-date { font-size: 0.75rem; color: rgba(200,180,255,0.3); letter-spacing: 3px; margin-bottom: 16px; }
+.prose-block .prose-text { font-size: clamp(0.95rem, 2.2vw, 1.05rem); color: rgba(210,200,235,0.7); line-height: 2.2; letter-spacing: 1.5px; }
+.prose-emoji { font-size: 1.5rem; display: block; margin: 20px 0; opacity: 0.5; }
+.section-landmarks { position: relative; z-index: 1; padding: 80px 20px 100px; background: linear-gradient(180deg, #1a1028, #1e1535, #1a1028); }
+.landmarks-container { max-width: 700px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+@media (min-width: 768px) { .landmarks-container { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.landmark-card { padding: 24px 16px; text-align: center; border-radius: 16px; background: rgba(255,255,255,0.025); border: 1px solid rgba(200,180,255,0.08); transition: all 0.3s ease; cursor: default; }
+.landmark-card:hover { background: rgba(200,170,255,0.06); border-color: rgba(200,180,255,0.2); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(150,120,255,0.1); }
+.landmark-icon { font-size: 1.8rem; margin-bottom: 10px; display: block; }
+.landmark-name { font-size: 0.95rem; color: rgba(220,200,255,0.8); letter-spacing: 2px; margin-bottom: 6px; }
+.landmark-note { font-size: 0.75rem; color: rgba(180,170,210,0.4); letter-spacing: 1px; }
+.section-timer { position: relative; z-index: 1; padding: 80px 20px; background: radial-gradient(ellipse at 50% 50%, rgba(255,200,120,0.03) 0%, transparent 60%), linear-gradient(180deg, #1a1028, #1e1535, #1a1028); text-align: center; }
+.timer-display { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+.timer-unit { display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+.timer-number { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 200; background: linear-gradient(135deg, #ffe8c0, #e0d0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2; }
+.timer-label { font-size: 0.72rem; color: rgba(200,180,255,0.4); letter-spacing: 2px; margin-top: 4px; }
+.timer-separator { font-size: clamp(1.5rem, 4vw, 2.2rem); color: rgba(200,180,255,0.2); font-weight: 200; align-self: flex-start; padding-top: 4px; }
+.timer-start-date { margin-top: 20px; font-size: 0.78rem; color: rgba(200,180,255,0.3); letter-spacing: 2px; }
+.section-ending { position: relative; z-index: 1; padding: 100px 20px 60px; text-align: center; background: radial-gradient(ellipse at 50% 80%, rgba(200,170,255,0.06) 0%, transparent 50%), linear-gradient(180deg, #1a1028, #201838, #1a1028); }
+.ending-quote { max-width: 480px; margin: 0 auto 30px; font-size: clamp(1rem, 2.5vw, 1.15rem); color: rgba(220,200,255,0.65); line-height: 2.2; letter-spacing: 2px; }
+.ending-from { font-size: 0.85rem; color: rgba(200,170,255,0.35); letter-spacing: 4px; }
+.ending-heart { display: inline-block; margin-top: 20px; font-size: 1.2rem; animation: heartBeat 2s ease-in-out infinite; opacity: 0.6; }
+@keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+.footer-line { margin-top: 60px; padding-top: 20px; font-size: 0.7rem; color: rgba(160,150,190,0.2); letter-spacing: 2px; }
 @media (max-width: 480px) {
-  .hero {
-    padding: 30px 16px;
-  }
-
-  .section-album,
-  .section-prose,
-  .section-landmarks,
-  .section-timer,
-  .section-ending {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .album-grid {
-    columns: 2;
-    column-gap: 10px;
-  }
-
-  .album-card {
-    margin-bottom: 10px;
-  }
-
-  .album-card .caption {
-    padding: 8px 10px;
-    font-size: 0.75rem;
-  }
-
-  .landmarks-container {
-    gap: 10px;
-  }
-
-  .landmark-card {
-    padding: 18px 10px;
-  }
-
-  .timer-display {
-    gap: 6px;
-  }
-
-  .timer-unit {
-    min-width: 55px;
-  }
-
-  .music-btn {
-    top: 12px;
-    right: 12px;
-    width: 40px;
-    height: 40px;
-  }
+  .hero { padding: 30px 16px; }
+  .section-album, .section-prose, .section-landmarks, .section-timer, .section-ending { padding-left: 16px; padding-right: 16px; }
+  .album-grid { columns: 2; column-gap: 10px; }
+  .album-card { margin-bottom: 10px; }
+  .album-card .caption { padding: 8px 10px; font-size: 0.75rem; }
+  .landmarks-container { gap: 10px; }
+  .landmark-card { padding: 18px 10px; }
+  .timer-display { gap: 6px; }
+  .timer-unit { min-width: 55px; }
+  .music-btn { top: 12px; right: 12px; width: 40px; height: 40px; }
 }
-
-/* ========== 滚动条美化 ========== */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #1a1028;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(180, 150, 255, 0.2);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(180, 150, 255, 0.4);
-}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1a1028; }
+::-webkit-scrollbar-thumb { background: rgba(180,150,255,0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(180,150,255,0.4); }
 </style>
 </head>
 <body>
-
 <canvas id="starCanvas"></canvas>
 <div id="clickSparkles"></div>
-
 <button class="music-btn" id="musicBtn" title="点击播放/暂停音乐">
-  <div class="bar-group">
-    <div class="bar"></div>
-    <div class="bar"></div>
-    <div class="bar"></div>
-    <div class="bar"></div>
-  </div>
+  <div class="bar-group"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
 </button>
 <audio id="bgMusic" loop preload="none"></audio>
-
 <section class="hero">
   <div class="cloud-glow"></div>
-
   <div class="fade-in">
     <h1 class="hero-title">致云海遇见的你</h1>
     <p class="hero-subtitle">— 写给橘子 🍊 —</p>
   </div>
-
   <div class="fade-in fade-in-delay-1">
-    <p class="hero-text">
-      在光遇的云海尽头，<br>
-      我遇见了一个叫「橘子」的女孩。<br>
-      那天的光刚刚好，<br>
-      一切刚刚好。
-      未曾深交，已然神会。
-    </p>
+    <p class="hero-text">在光遇的云海尽头，<br>我遇见了一个叫「橘子」的女孩。<br>那天的光刚刚好，<br>一切刚刚好。未曾深交，已然神会。</p>
   </div>
-
-  <div class="hero-scroll-hint">
-    <span>往下</span>
-    <div class="arrow"></div>
-  </div>
+  <div class="hero-scroll-hint"><span>往下</span><div class="arrow"></div></div>
 </section>
-
 <section class="section-album">
   <div class="fade-in">
     <h2 class="section-title">✦ 回忆碎片 ✦</h2>
     <p class="section-desc">我们走过的那些瞬间</p>
     <div class="section-divider"></div>
   </div>
-
   <div class="album-grid" style="margin-top: 40px;">
-    <div class="album-card fade-in fade-in-delay-1">
-      <img class="card-img" src="https://aka.doubaocdn.com/s/fDIyY2XxwU" alt="打卡">
-      <div class="caption">☁️ 云海中的第一次相遇</div>
-    </div>
-
-    <div class="album-card fade-in fade-in-delay-2">
-      <img class="card-img" src="https://aka.doubaocdn.com/s/eBUnCeZyQA" alt="打卡">
-      <div class="caption">🌅 一起看过的日落</div>
-    </div>
-
-    <div class="album-card fade-in fade-in-delay-1">
-     <img class="card-img" src="https://aka.doubaocdn.com/s/GH3eToZvea" alt="打卡">
-      <div class="caption">🕯️ 打卡的第一个地方！</div>
-    </div>
-
-    <div class="album-card fade-in fade-in-delay-3">
-     <img class="card-img" src="https://aka.doubaocdn.com/s/XDPU7MsiJI" alt="打卡">
-      <div class="caption">🦋 </div>
-    </div>
-
-    <div class="album-card fade-in fade-in-delay-2">
-      <img class="card-img" src="https://aka.doubaocdn.com/s/qVG1uoapFh" alt="打卡">
-      <div class="caption">🌌 星空下的秘密</div>
-    </div>
-
-    <div class="album-card fade-in fade-in-delay-4">
-       <img class="card-img" src="https://aka.doubaocdn.com/s/L6XMLnVE5U" alt="打卡">
-      <div class="caption">🎵 音乐下的小憩</div>
-    </div>
+    <div class="album-card fade-in fade-in-delay-1"><img class="card-img" src="assets/asset_1.jpg" alt="打卡"><div class="caption">☁️ 云海中的第一次相遇</div></div>
+    <div class="album-card fade-in fade-in-delay-2"><img class="card-img" src="assets/asset_2.jpg" alt="打卡"><div class="caption">🌅 一起看过的日落</div></div>
+    <div class="album-card fade-in fade-in-delay-1"><img class="card-img" src="assets/asset_3.jpg" alt="打卡"><div class="caption">🕯️ 打卡的第一个地方！</div></div>
+    <div class="album-card fade-in fade-in-delay-3"><img class="card-img" src="assets/asset_4.jpg" alt="打卡"><div class="caption">🦋 </div></div>
+    <div class="album-card fade-in fade-in-delay-2"><img class="card-img" src="assets/asset_5.jpg" alt="打卡"><div class="caption">🌌 星空下的秘密</div></div>
+    <div class="album-card fade-in fade-in-delay-4"><img class="card-img" src="assets/asset_6.jpg" alt="打卡"><div class="caption">🎵 音乐下的小憩</div></div>
   </div>
 </section>
-
 <section class="section-prose">
-  <div class="fade-in">
-    <h2 class="section-title">✦ 絮语 ✦</h2>
-    <div class="section-divider"></div>
-  </div>
-
+  <div class="fade-in"><h2 class="section-title">✦ 絮语 ✦</h2><div class="section-divider"></div></div>
   <div class="prose-container" style="margin-top: 50px;">
-    <div class="prose-block fade-in">
-      <div class="prose-date">—— 初见 ——</div>
-      <p class="prose-text">
-        很神奇，<br>
-        刚认识就这么合拍<br>
-        好像我们本该懂彼此。<br>
-       大概这就是别人说的知音相逢。
-      </p>
-    </div>
-
+    <div class="prose-block fade-in"><div class="prose-date">—— 初见 ——</div><p class="prose-text">很神奇，<br>刚认识就这么合拍<br>好像我们本该懂彼此。<br>大概这就是别人说的知音相逢。</p></div>
     <span class="prose-emoji fade-in">🍊</span>
-
-    <div class="prose-block fade-in">
-      <div class="prose-date">—— 一起打卡的日子 ——</div>
-      <p class="prose-text">
-        你说你喜欢漂亮的景点，<br>
-        我说那我们就多去几次。<br>
-        其实去哪里都好，<br>
-        重要的是光崽旁边有你。
-      </p>
-    </div>
-
+    <div class="prose-block fade-in"><div class="prose-date">—— 一起打卡的日子 ——</div><p class="prose-text">你说你喜欢漂亮的景点，<br>我说那我们就多去几次。<br>其实去哪里都好，<br>重要的是光崽旁边有你。</p></div>
     <span class="prose-emoji fade-in">🕊️</span>
-
-    <div class="prose-block fade-in">
-      <div class="prose-date">—— 小王子季 ——</div>
-      <p class="prose-text">
-        有一次在小王子季的月光下打卡，<br>
-        你紧靠在我身边<br>
-        我没有说话，<br>
-        只是觉得那晚的月光特别柔和。
-      </p>
-    </div>
-
+    <div class="prose-block fade-in"><div class="prose-date">—— 小王子季 ——</div><p class="prose-text">有一次在小王子季的月光下打卡，<br>你紧靠在我身边<br>我没有说话，<br>只是觉得那晚的月光特别柔和。</p></div>
     <span class="prose-emoji fade-in">✨</span>
-
-    <div class="prose-block fade-in">
-      <div class="prose-date">—— 写在最后 ——</div>
-      <p class="prose-text">
-        不知道该怎么定义这段关系，<br>
-        只是每次上线看到你在，<br>
-        就会觉得今天是个好日子。<br>
-        我喜欢和橘子互动对话的感觉
-      </p>
-    </div>
+    <div class="prose-block fade-in"><div class="prose-date">—— 写在最后 ——</div><p class="prose-text">不知道该怎么定义这段关系，<br>只是每次上线看到你在，<br>就会觉得今天是个好日子。<br>我喜欢和橘子互动对话的感觉</p></div>
   </div>
 </section>
-
 <section class="section-landmarks">
-  <div class="fade-in">
-    <h2 class="section-title">✦ 我们去过的地方 ✦</h2>
-    <p class="section-desc">每一处都留着你的光</p>
-    <div class="section-divider"></div>
-  </div>
-
+  <div class="fade-in"><h2 class="section-title">✦ 我们去过的地方 ✦</h2><p class="section-desc">每一处都留着你的光</p><div class="section-divider"></div></div>
   <div class="landmarks-container" style="margin-top: 40px;">
-    <div class="landmark-card fade-in fade-in-delay-2">
-      <span class="landmark-icon">☁️</span>
-      <div class="landmark-name">云野</div>
-      <div class="landmark-note">云海尽头的相遇</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-3">
-      <span class="landmark-icon">🌧️</span>
-      <div class="landmark-name">雨林</div>
-      <div class="landmark-note">一起淋过的雨</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-1">
-      <span class="landmark-icon">🏜️</span>
-      <div class="landmark-name">暮土</div>
-      <div class="landmark-note">臭螃蟹臭皮皮虾</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-2">
-      <span class="landmark-icon">📚</span>
-      <div class="landmark-name">禁阁</div>
-      <div class="landmark-note">速通！！！</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-3">
-      <span class="landmark-icon">🌌</span>
-      <div class="landmark-name">暴风眼</div>
-      <div class="landmark-note">期待中</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-1">
-      <span class="landmark-icon">🌸</span>
-      <div class="landmark-name">遇境</div>
-      <div class="landmark-note">每次上线的起点</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-2">
-      <span class="landmark-icon">🏖️</span>
-      <div class="landmark-name">大花脸</div>
-      <div class="landmark-note">弗拉哇！！</div>
-    </div>
-
-    <div class="landmark-card fade-in fade-in-delay-3">
-      <span class="landmark-icon">🎪</span>
-      <div class="landmark-name">小王子</div>
-      <div class="landmark-note">遇见一朵玫瑰</div>
-    </div>
+    <div class="landmark-card fade-in fade-in-delay-2"><span class="landmark-icon">☁️</span><div class="landmark-name">云野</div><div class="landmark-note">云海尽头的相遇</div></div>
+    <div class="landmark-card fade-in fade-in-delay-3"><span class="landmark-icon">🌧️</span><div class="landmark-name">雨林</div><div class="landmark-note">一起淋过的雨</div></div>
+    <div class="landmark-card fade-in fade-in-delay-1"><span class="landmark-icon">🏜️</span><div class="landmark-name">暮土</div><div class="landmark-note">臭螃蟹臭皮皮虾</div></div>
+    <div class="landmark-card fade-in fade-in-delay-2"><span class="landmark-icon">📚</span><div class="landmark-name">禁阁</div><div class="landmark-note">速通！！！</div></div>
+    <div class="landmark-card fade-in fade-in-delay-3"><span class="landmark-icon">🌌</span><div class="landmark-name">暴风眼</div><div class="landmark-note">期待中</div></div>
+    <div class="landmark-card fade-in fade-in-delay-1"><span class="landmark-icon">🌸</span><div class="landmark-name">遇境</div><div class="landmark-note">每次上线的起点</div></div>
+    <div class="landmark-card fade-in fade-in-delay-2"><span class="landmark-icon">🏖️</span><div class="landmark-name">大花脸</div><div class="landmark-note">弗拉哇！！</div></div>
+    <div class="landmark-card fade-in fade-in-delay-3"><span class="landmark-icon">🎪</span><div class="landmark-name">小王子</div><div class="landmark-note">遇见一朵玫瑰</div></div>
   </div>
 </section>
-
 <section class="section-timer">
-  <div class="fade-in">
-    <h2 class="section-title">✦ 时间在走 ✦</h2>
-    <p class="section-desc">距离2026年7月30日，已经过去了</p>
-    <div class="section-divider"></div>
-  </div>
-
+  <div class="fade-in"><h2 class="section-title">✦ 时间在走 ✦</h2><p class="section-desc">距离2026年7月30日，已经过去了</p><div class="section-divider"></div></div>
   <div class="timer-display fade-in fade-in-delay-1">
-    <div class="timer-unit">
-      <span class="timer-number" id="timerDays">0</span>
-      <span class="timer-label">天</span>
-    </div>
+    <div class="timer-unit"><span class="timer-number" id="timerDays">0</span><span class="timer-label">天</span></div>
     <span class="timer-separator">:</span>
-    <div class="timer-unit">
-      <span class="timer-number" id="timerHours">0</span>
-      <span class="timer-label">时</span>
-    </div>
+    <div class="timer-unit"><span class="timer-number" id="timerHours">0</span><span class="timer-label">时</span></div>
     <span class="timer-separator">:</span>
-    <div class="timer-unit">
-      <span class="timer-number" id="timerMinutes">0</span>
-      <span class="timer-label">分</span>
-    </div>
+    <div class="timer-unit"><span class="timer-number" id="timerMinutes">0</span><span class="timer-label">分</span></div>
     <span class="timer-separator">:</span>
-    <div class="timer-unit">
-      <span class="timer-number" id="timerSeconds">0</span>
-      <span class="timer-label">秒</span>
-    </div>
+    <div class="timer-unit"><span class="timer-number" id="timerSeconds">0</span><span class="timer-label">秒</span></div>
   </div>
-
   <p class="timer-start-date fade-in fade-in-delay-2">从 2026 年 7 月 30 日起 · 每一秒都是回忆</p>
 </section>
-
 <section class="section-ending">
   <div class="fade-in">
     <div class="section-divider" style="margin-bottom: 40px;"></div>
-
-    <p class="ending-quote">
-      谢谢你出现在我的世界里，<br>
-      让每个平凡的日子<br>
-      都变成了值得记住的日子。<br><br>
-      橘子，<br>
-      往后的路，也想和你一起走。🍊
-    </p>
-
+    <p class="ending-quote">谢谢你出现在我的世界里，<br>让每个平凡的日子<br>都变成了值得记住的日子。<br><br>橘子，<br>往后的路，也想和你一起走。🍊</p>
     <p class="ending-from">—— 轩</p>
-
     <span class="ending-heart">🧡</span>
-
     <p class="footer-line">✦  made with light & love  ✦</p>
   </div>
 </section>
-
 <script>
 (function() {
   'use strict';
-
   const canvas = document.getElementById('starCanvas');
   const ctx = canvas.getContext('2d');
   let particles = [];
   let animationId;
-
-  function getParticleCount() {
-    const w = window.innerWidth;
-    return w < 500 ? 35 : w < 1024 ? 55 : 80;
-  }
-
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-
-  const starColors = [
-    'rgba(220, 200, 255, ',
-    'rgba(255, 235, 180, ',
-    'rgba(190, 210, 255, ',
-    'rgba(255, 210, 200, ',
-    'rgba(200, 255, 230, '
-  ];
-
+  function getParticleCount() { const w = window.innerWidth; return w < 500 ? 35 : w < 1024 ? 55 : 80; }
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  const starColors = ['rgba(220, 200, 255, ', 'rgba(255, 235, 180, ', 'rgba(190, 210, 255, ', 'rgba(255, 210, 200, ', 'rgba(200, 255, 230, '];
   class StarParticle {
-    constructor() {
-      this.reset();
-    }
-
+    constructor() { this.reset(); }
     reset() {
-      this.x = Math.random() * canvas.width;
-      this.y = Math.random() * canvas.height;
-      this.size = Math.random() * 2 + 0.5;
-      this.speedX = (Math.random() - 0.5) * 0.15;
-      this.speedY = (Math.random() - 0.5) * 0.1 - 0.05;
-      this.opacity = Math.random() * 0.4 + 0.1;
-      this.maxOpacity = this.opacity;
-      this.fadeSpeed = Math.random() * 0.003 + 0.001;
-      this.fadeDir = 1;
+      this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5; this.speedX = (Math.random() - 0.5) * 0.15;
+      this.speedY = (Math.random() - 0.5) * 0.1 - 0.05; this.opacity = Math.random() * 0.4 + 0.1;
+      this.maxOpacity = this.opacity; this.fadeSpeed = Math.random() * 0.003 + 0.001; this.fadeDir = 1;
       this.color = starColors[Math.floor(Math.random() * starColors.length)];
       this.pulsePhase = Math.random() * Math.PI * 2;
     }
-
     update() {
-      this.x += this.speedX;
-      this.y += this.speedY;
-      this.pulsePhase += this.fadeSpeed;
+      this.x += this.speedX; this.y += this.speedY; this.pulsePhase += this.fadeSpeed;
       this.opacity = this.maxOpacity * (0.5 + 0.5 * Math.sin(this.pulsePhase));
-
       if (this.x < -10) this.x = canvas.width + 10;
       if (this.x > canvas.width + 10) this.x = -10;
       if (this.y < -10) this.y = canvas.height + 10;
       if (this.y > canvas.height + 10) this.y = -10;
     }
-
     draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fillStyle = this.color + this.opacity + ')';
-      ctx.fill();
-
-      if (this.size > 1.2) {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = this.color + (this.opacity * 0.15) + ')';
-        ctx.fill();
-      }
+      ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color + this.opacity + ')'; ctx.fill();
+      if (this.size > 1.2) { ctx.beginPath(); ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2); ctx.fillStyle = this.color + (this.opacity * 0.15) + ')'; ctx.fill(); }
     }
   }
-
-  function initParticles() {
-    particles = [];
-    const count = getParticleCount();
-    for (let i = 0; i < count; i++) {
-      particles.push(new StarParticle());
-    }
-  }
-
-  function animateStars() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const p of particles) {
-      p.update();
-      p.draw();
-    }
-    animationId = requestAnimationFrame(animateStars);
-  }
-
-  document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {
-      cancelAnimationFrame(animationId);
-    } else {
-      animateStars();
-    }
-  });
-
-  resizeCanvas();
-  initParticles();
-  animateStars();
-
+  function initParticles() { particles = []; const count = getParticleCount(); for (let i = 0; i < count; i++) particles.push(new StarParticle()); }
+  function animateStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); for (const p of particles) { p.update(); p.draw(); } animationId = requestAnimationFrame(animateStars); }
+  document.addEventListener('visibilitychange', function() { if (document.hidden) { cancelAnimationFrame(animationId); } else { animateStars(); } });
+  resizeCanvas(); initParticles(); animateStars();
   let resizeTimer;
-  window.addEventListener('resize', function() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function() {
-      resizeCanvas();
-      initParticles();
-    }, 200);
-  });
-
+  window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(function() { resizeCanvas(); initParticles(); }, 200); });
   const sparklesContainer = document.getElementById('clickSparkles');
-
-  document.addEventListener('click', function(e) {
-    const count = window.innerWidth < 500 ? 6 : 10;
-    for (let i = 0; i < count; i++) {
-      createSparkle(e.clientX, e.clientY);
-    }
-  });
-
+  document.addEventListener('click', function(e) { const count = window.innerWidth < 500 ? 6 : 10; for (let i = 0; i < count; i++) createSparkle(e.clientX, e.clientY); });
   function createSparkle(x, y) {
-    const dot = document.createElement('div');
-    dot.className = 'sparkle-dot';
-
-    const size = Math.random() * 5 + 2;
-    const angle = Math.random() * Math.PI * 2;
-    const distance = Math.random() * 60 + 20;
-    const dx = Math.cos(angle) * distance;
-    const dy = Math.sin(angle) * distance;
-
-    const colors = [
-      'rgba(220, 200, 255, 0.8)',
-      'rgba(255, 235, 180, 0.8)',
-      'rgba(190, 210, 255, 0.7)',
-      'rgba(255, 220, 200, 0.7)'
-    ];
+    const dot = document.createElement('div'); dot.className = 'sparkle-dot';
+    const size = Math.random() * 5 + 2; const angle = Math.random() * Math.PI * 2; const distance = Math.random() * 60 + 20;
+    const dx = Math.cos(angle) * distance; const dy = Math.sin(angle) * distance;
+    const colors = ['rgba(220, 200, 255, 0.8)', 'rgba(255, 235, 180, 0.8)', 'rgba(190, 210, 255, 0.7)', 'rgba(255, 220, 200, 0.7)'];
     const color = colors[Math.floor(Math.random() * colors.length)];
-
-    dot.style.cssText =
-      'left:' + x + 'px;' +
-      'top:' + y + 'px;' +
-      'width:' + size + 'px;' +
-      'height:' + size + 'px;' +
-      'background:' + color + ';' +
-      'box-shadow: 0 0 ' + (size * 2) + 'px ' + color + ';' +
-      '--dx:' + dx + 'px;' +
-      '--dy:' + dy + 'px;';
-
+    dot.style.cssText = 'left:' + x + 'px;' + 'top:' + y + 'px;' + 'width:' + size + 'px;' + 'height:' + size + 'px;' + 'background:' + color + ';' + 'box-shadow: 0 0 ' + (size * 2) + 'px ' + color + ';' + '--dx:' + dx + 'px;' + '--dy:' + dy + 'px;';
     sparklesContainer.appendChild(dot);
-
-    setTimeout(function() {
-      dot.remove();
-    }, 1200);
+    setTimeout(function() { dot.remove(); }, 1200);
   }
-
   const fadeElements = document.querySelectorAll('.fade-in');
-
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      threshold: 0.15,
-      rootMargin: '0px 0px -40px 0px'
-    });
-
-    fadeElements.forEach(function(el) {
-      observer.observe(el);
-    });
-  } else {
-    fadeElements.forEach(function(el) {
-      el.classList.add('visible');
-    });
-  }
-
+    const observer = new IntersectionObserver(function(entries) { entries.forEach(function(entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }); }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    fadeElements.forEach(function(el) { observer.observe(el); });
+  } else { fadeElements.forEach(function(el) { el.classList.add('visible'); }); }
   const musicBtn = document.getElementById('musicBtn');
   const bgMusic = document.getElementById('bgMusic');
-
-  var audioUrl = 'https://aka.doubaocdn.com/s/ZC9EbjytpZ';
+  var audioUrl = 'assets/asset_7.mp3';
   bgMusic.src = audioUrl;
-
   let musicPlaying = false;
-
   musicBtn.addEventListener('click', function(e) {
     e.stopPropagation();
-    if (musicPlaying) {
-      bgMusic.pause();
-      musicBtn.classList.remove('playing');
-      musicPlaying = false;
-    } else {
-      bgMusic.play().then(function() {
-        musicBtn.classList.add('playing');
-        musicPlaying = true;
-      }).catch(function() {
-        console.log('音频播放失败，请检查音频链接是否有效');
-      });
-    }
+    if (musicPlaying) { bgMusic.pause(); musicBtn.classList.remove('playing'); musicPlaying = false; }
+    else { bgMusic.play().then(function() { musicBtn.classList.add('playing'); musicPlaying = true; }).catch(function() { console.log('音频播放失败，请检查音频链接是否有效'); }); }
   });
-
   var startDate = new Date('2026-07-30T00:00:00');
-
-  var elDays = document.getElementById('timerDays');
-  var elHours = document.getElementById('timerHours');
-  var elMinutes = document.getElementById('timerMinutes');
-  var elSeconds = document.getElementById('timerSeconds');
-
+  var elDays = document.getElementById('timerDays'); var elHours = document.getElementById('timerHours'); var elMinutes = document.getElementById('timerMinutes'); var elSeconds = document.getElementById('timerSeconds');
   function updateTimer() {
-    var now = new Date();
-    var diff = now - startDate;
-
-    if (diff < 0) {
-      elDays.textContent = '0';
-      elHours.textContent = '0';
-      elMinutes.textContent = '0';
-      elSeconds.textContent = '0';
-      return;
-    }
-
-    var totalSeconds = Math.floor(diff / 1000);
-    var days = Math.floor(totalSeconds / 86400);
-    var hours = Math.floor((totalSeconds % 86400) / 3600);
-    var minutes = Math.floor((totalSeconds % 3600) / 60);
-    var seconds = totalSeconds % 60;
-
-    elDays.textContent = days;
-    elHours.textContent = hours < 10 ? '0' + hours : hours;
-    elMinutes.textContent = minutes < 10 ? '0' + minutes : minutes;
-    elSeconds.textContent = seconds < 10 ? '0' + seconds : seconds;
+    var now = new Date(); var diff = now - startDate;
+    if (diff < 0) { elDays.textContent = '0'; elHours.textContent = '0'; elMinutes.textContent = '0'; elSeconds.textContent = '0'; return; }
+    var totalSeconds = Math.floor(diff / 1000); var days = Math.floor(totalSeconds / 86400); var hours = Math.floor((totalSeconds % 86400) / 3600); var minutes = Math.floor((totalSeconds % 3600) / 60); var seconds = totalSeconds % 60;
+    elDays.textContent = days; elHours.textContent = hours < 10 ? '0' + hours : hours; elMinutes.textContent = minutes < 10 ? '0' + minutes : minutes; elSeconds.textContent = seconds < 10 ? '0' + seconds : seconds;
   }
-
-  updateTimer();
-  setInterval(updateTimer, 1000);
-
+  updateTimer(); setInterval(updateTimer, 1000);
 })();
 </script>
-
 </body>
 </html>
